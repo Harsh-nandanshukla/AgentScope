@@ -1,10 +1,4 @@
-"""SQLAlchemy database foundation for AgentScope.
 
-Phase 2 scope only: Engine, declarative Base, session factory, and a
-context-manager helper for obtaining sessions. No ORM models, no table
-creation, and no queries here — those come later (models.py, and the
-Postgres-writing half of ingest.py), once the runs/steps schema exists.
-"""
 
 from __future__ import annotations
 

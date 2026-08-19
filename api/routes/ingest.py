@@ -1,13 +1,4 @@
-"""The /ingest endpoint for AgentScope.
 
-Thin FastAPI wrapper around the existing ingest.py pipeline. Reuses
-ingest.py's `ingest_project()` (LangSmith fetch + flatten) and
-`persist_traces()` (Postgres persistence) exactly as its CLI entrypoint
-(`ingest.py:main`) does -- no trace-fetching, flattening, or
-persistence logic is duplicated here. No detector, judge, or aggregator
-calls -- this route's only job is to trigger ingestion and report the
-result.
-"""
 
 from __future__ import annotations
 

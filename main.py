@@ -1,9 +1,3 @@
-"""Command-line entrypoint for the AgentScope test agent.
-
-Phase 1 scope only: an interactive loop that sends a user query through
-the compiled graph (agent/graph.py) and prints the assistant's final
-reply. No persistence, benchmarking, or evaluation logic here.
-"""
 
 from __future__ import annotations
 
@@ -17,19 +11,7 @@ EXIT_COMMANDS = {"exit", "quit"}
 
 
 def run_query(query: str, config: RunnableConfig | None = None) -> str:
-    """Run a single user query through the compiled graph.
 
-    Args:
-        query: The user's message.
-        config: Optional LangChain run config, e.g. {"run_id": ...} to pin
-            the resulting LangSmith trace's root run ID for a caller that
-            needs to look the trace up afterward (see the FastAPI
-            /evaluate endpoint). Defaults to None, matching prior
-            behavior for the CLI.
-
-    Returns:
-        The assistant's final response text.
-    """
     initial_state: AgentState = {"messages": [HumanMessage(content=query)], "notes": []}
     final_state = app.invoke(initial_state, config=config)
     return _extract_final_response(final_state)

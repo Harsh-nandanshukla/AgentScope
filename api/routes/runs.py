@@ -1,10 +1,4 @@
-"""The /runs endpoint for AgentScope.
 
-Phase 5 scope only: list previously ingested runs from Postgres for the
-frontend's run-history page. Purely a read of the `runs` table -- no
-writes, no detector/judge calls, no scoring. Evaluation stays the
-responsibility of /score/{run_id} and /evaluate.
-"""
 
 from __future__ import annotations
 

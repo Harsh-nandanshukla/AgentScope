@@ -1,17 +1,4 @@
-"""The /score endpoint for AgentScope.
 
-Phase 5 scope only: orchestrate the three rule-based detectors
-(loop_detector, budget_detector, schema_detector) and the LLM judge
-(llm_judge) for one run, then hand their result dictionaries -- unchanged
--- to detectors.aggregator.aggregate_run() for the actual scoring
-decision. No scoring logic lives here; this module's only job is to call
-each component safely and route failures into the shapes those
-components/aggregate_run() already know how to handle.
-
-Route handlers are plain `def`, not `async def`: every call below
-(SQLAlchemy sessions, the OpenAI judge call) is blocking, sync I/O, so
-FastAPI runs them in its threadpool rather than on the event loop.
-"""
 
 from __future__ import annotations
 

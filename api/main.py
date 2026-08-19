@@ -1,22 +1,26 @@
-"""FastAPI application entrypoint for the AgentScope scoring API.
-
-Phase 5 scope only: wires up the /score, /evaluate, /runs, and /ingest
-routers, plus a bare /health liveness check. Per CLAUDE.md's
-architecture, this is the "FastAPI (scoring API)" service, run
-separately from the LangGraph test agent's CLI entrypoint (main.py at
-the repo root) -- run with `uvicorn api.main:app`.
-"""
-
 from __future__ import annotations
 
 from fastapi import FastAPI
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
+from api.rate_limit import limiter
 from api.routes.evaluate import router as evaluate_router
 from api.routes.ingest import router as ingest_router
 from api.routes.runs import router as runs_router
 from api.routes.score import router as score_router
 
-app = FastAPI(title="AgentScope Scoring API")
+app = FastAPI(
+    title="AgentScope Scoring API",
+    root_path="/agentscope",
+)
+
+app.state.limiter = limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler,
+)
 
 app.include_router(score_router)
 app.include_router(evaluate_router)

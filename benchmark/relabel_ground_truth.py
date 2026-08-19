@@ -1,28 +1,4 @@
-"""Independently relabel AgentScope benchmark ground truth with GPT-5.6 Luna.
 
-IMPORTANT:
-    This script deliberately DOES NOT provide the existing ground-truth
-    quality labels to the relabeling model.
-
-Purpose:
-    Re-evaluate the actual V2 AgentScope executions independently so that
-    the LLM judge can later be evaluated against an independently produced
-    reference label.
-
-Reads:
-    benchmark/dataset.json
-    benchmark/results/full_pilot_v2.json
-    PostgreSQL Step records
-
-Writes:
-    benchmark/results/llm_relabel_v2.json
-
-Does NOT:
-    - modify dataset.json
-    - modify full_pilot_v2.json
-    - modify database records
-    - modify AgentScope production code
-"""
 
 from __future__ import annotations
 

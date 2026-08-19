@@ -1,9 +1,4 @@
-"""ORM models for the AgentScope Postgres schema.
 
-Phase 2 scope only: the Run and Step models, matching the runs/steps
-schema in CLAUDE.md exactly. No table creation, migrations, or queries
-here — see database.py for the Engine/Session setup this module builds on.
-"""
 
 from __future__ import annotations
 

@@ -22,20 +22,11 @@ tavily_search = TavilySearchResults(
     description="Search the web for current or factual information.",
 )
 
-# Wikipedia's own REST/action API, called directly with `requests` -- not
-# the unofficial `wikipedia` PyPI package (langchain_community's
-# WikipediaAPIWrapper/WikipediaQueryRun used it previously). That package
-# calls `r.json()` on Wikipedia's response with no status/content-type
-# check, so any non-JSON response (rate limiting, a block page, a
-# transient network hiccup) raises an uncaught requests.exceptions.
-# JSONDecodeError that crashes the whole LangGraph run. Calling the API
-# ourselves lets us check the response and fail gracefully instead.
+
 WIKIPEDIA_API_URL = "https://en.wikipedia.org/w/api.php"
 WIKIPEDIA_REQUEST_TIMEOUT_SECONDS = 10
 WIKIPEDIA_MAX_SUMMARY_CHARS = 2000
-# Wikimedia's API etiquette policy rejects requests carrying the default
-# `python-requests/x.x` User-Agent (typically with a 403) -- a
-# descriptive one identifying the calling application is required.
+
 WIKIPEDIA_USER_AGENT = "AgentScope-TestAgent/1.0 (LangGraph evaluation test agent; educational project)"
 
 

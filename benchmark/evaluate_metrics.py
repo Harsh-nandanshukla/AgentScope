@@ -1,31 +1,4 @@
-"""Metrics computation for the AgentScope benchmark pilot.
 
-Computes metrics ONLY from (a) benchmark/dataset.json's independent
-ground truth and (b) a run_benchmark.py results file -- never from one
-AgentScope output compared against another. A field is skipped entirely
-(not guessed, not defaulted) whenever its ground-truth value is still
-null (see dataset.json's label_status_vocabulary) or the corresponding
-run errored out.
-
-Important, code-verified limitation (see benchmark/README.md): the
-public /score and /evaluate responses (api/schemas.py: ScoreResponse)
-only expose the LLM judge's derived boolean signal (available /
-triggered / penalty), not its raw 1-5 dimension scores or
-justification -- aggregate_run() discards that detail when it collapses
-judge_run()'s output into one boolean signal. This script therefore
-cannot compute MAE/Spearman/agreement-within-1-point against the raw
-judge dimension scores from recorded benchmark results, only a boolean
-comparison (judge's triggered signal vs. a human-derived "should the
-judge have triggered" verdict, computed by applying llm_judge.py's own
-documented threshold rule to the human's own dimension scores). This is
-reported explicitly rather than silently worked around by invoking the
-judge a second time (which would score a different, unrecorded LLM call
-and would not describe what the benchmarked run actually did).
-
-Run from the repository root:
-
-    python -m benchmark.evaluate_metrics --results benchmark/results/full_pilot.json
-"""
 
 from __future__ import annotations
 

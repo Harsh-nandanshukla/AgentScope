@@ -1,10 +1,3 @@
-"""LangSmith trace ingestion for AgentScope.
-
-Phase 2 scope only: pull runs from LangSmith via `langsmith.Client()`,
-flatten them into row-shaped dicts matching the Postgres `runs`/`steps`
-schema (see CLAUDE.md), and persist them via the existing `database.py`/
-`models.py` ORM layer.
-"""
 
 from __future__ import annotations
 
@@ -158,24 +151,7 @@ def persist_trace(
 
 
 def persist_traces(traces: list[tuple[dict[str, Any], list[dict[str, Any]]]]) -> int:
-    """Persist every not-yet-stored flattened trace to Postgres in a single session.
 
-    Idempotent: a trace whose run_id already exists in `runs` is skipped
-    entirely -- neither its Run row nor its Step rows are inserted --
-    rather than raising a duplicate-key error when the same LangSmith
-    traces are ingested again. This can't orphan steps: Step.run_id is a
-    foreign key into `runs`, and persist_trace() always adds a run and
-    all of its steps to the same session/commit, so an existing run row
-    guarantees its steps were already written too.
-
-    `traces` is filtered down to just the newly-persisted entries in
-    place (not merely everything fetched), so a caller that inspects it
-    after this call -- e.g. to count newly-persisted steps -- sees only
-    what was actually written.
-
-    Returns:
-        The number of traces newly persisted.
-    """
     with get_session() as session:
         fetched_ids = {uuid.UUID(run_row["run_id"]) for run_row, _ in traces}
         existing_ids = set(

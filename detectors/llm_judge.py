@@ -1,28 +1,4 @@
-"""LLM-judge evaluator for AgentScope.
 
-Phase 4 scope only: read-only analysis of Run/Step records already
-ingested into Postgres (via ingest.py), scored qualitatively by
-GPT-4o-mini against a fixed rubric. No database writes, no LangSmith
-calls, no Phase 5 aggregation with the rule-based detectors.
-
-Design intent (see CLAUDE.md's two-tier design): the rule-based
-detectors in this package are the fast, fully-deterministic first tier.
-This module is the second tier, used only for the qualities that can't
-be checked by rules — tool selection/reasoning quality, contextual
-hallucination (schema-valid but wrong-for-context tool calls), and
-faithfulness of the final answer to search results. To keep it as
-deterministic and safe as it can be given that constraint:
-
-- The LLM is only ever asked for qualitative judgments (bounded 1-5
-  scores, boolean flags, a short justification) via a strict structured
-  output schema (`JudgeScores`).
-- All parsing, bounds-clamping, and the pass/fail decision are done in
-  plain Python, not by the LLM — the model never returns a "passed"
-  field.
-- Every failure path (run/steps missing, malformed LLM output, API
-  error) returns the same structured shape with `judge_available=False`
-  and `passed=None` instead of raising or guessing a verdict.
-"""
 
 from __future__ import annotations
 

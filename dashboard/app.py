@@ -1,15 +1,4 @@
-"""Streamlit dashboard for AgentScope.
 
-Phase 6 scope only: a minimal, demo-friendly UI over the existing
-FastAPI backend (api/main.py) -- the backend is the only interface this
-app talks to (see api_client.py). No Postgres, LangSmith, detector, or
-judge access happens here, and no evaluation/scoring logic is
-reimplemented -- every score shown is exactly what /evaluate or
-/score/{run_id} returned.
-
-Run with: streamlit run dashboard/app.py
-Point it at a non-default backend with: AGENTSCOPE_API_URL=http://host:port
-"""
 
 from __future__ import annotations
 

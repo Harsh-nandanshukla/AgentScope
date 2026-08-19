@@ -1,9 +1,4 @@
-"""Rule-based budget detector for AgentScope.
 
-Phase 3 scope only: read-only analysis of Run/Step records already
-ingested into Postgres (via ingest.py). No LLM usage, no LangSmith
-calls, no database writes — this operates purely on data already at rest.
-"""
 
 from __future__ import annotations
 

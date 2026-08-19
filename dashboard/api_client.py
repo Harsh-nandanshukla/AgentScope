@@ -1,12 +1,4 @@
-"""HTTP client for the AgentScope FastAPI backend.
 
-The Streamlit dashboard's only interface to AgentScope's data and
-evaluation logic is this backend, reached over HTTP at AGENTSCOPE_API_URL
--- no direct Postgres, LangSmith, or detector/judge/aggregator access
-happens from the frontend. Each function here is a thin wrapper around
-exactly one existing endpoint; no scoring, aggregation, or evaluation
-logic is duplicated here.
-"""
 
 from __future__ import annotations
 
@@ -31,12 +23,19 @@ class ApiError(Exception):
 def _raise_for_status(response: requests.Response) -> None:
     if response.ok:
         return
+
+    if response.status_code == 429:
+        raise ApiError(
+            "Rate limit reached: 5 queries per hour. "
+            "Please try again later."
+        )
+
     try:
         detail = response.json().get("detail", response.text)
     except ValueError:
         detail = response.text
-    raise ApiError(f"{response.status_code}: {detail}")
 
+    raise ApiError(f"{response.status_code}: {detail}")
 
 def get_health() -> dict[str, Any]:
     """GET /health."""

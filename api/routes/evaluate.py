@@ -1,20 +1,4 @@
-"""The /evaluate endpoint for AgentScope.
 
-Phase 5 scope only: the single user-facing endpoint that runs a query
-through the existing LangGraph test agent, persists the resulting
-LangSmith trace via the existing ingestion pipeline (ingest.py), and
-scores it via the existing detector/judge/aggregator orchestration
-already implemented for /score/{run_id} (api/routes/score.py) -- called
-directly, not duplicated.
-
-No agent, ingestion, detector, or scoring logic is (re)implemented
-here; this module's only job is the glue between "run a query" and
-"score the resulting run_id":
-
-    query -> agent.graph.app (via main.run_query) -> LangSmith trace
-          -> ingest.py (fetch + flatten + persist)
-          -> api.routes.score.score_run (detectors + judge + aggregator)
-"""
 
 from __future__ import annotations
 
@@ -22,23 +6,21 @@ import logging
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException,Request
 from langchain_core.tracers.langchain import wait_for_all_tracers
-
+# from slowapi import Limiter
+# from slowapi.util import get_remote_address
 import ingest
 from agent.config import settings
 from api.routes.score import score_run
 from api.schemas import EvaluateRequest, EvaluateResponse
 from main import run_query
-
+from api.rate_limit import limiter
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-# LangSmith trace ingestion is asynchronous (runs are uploaded from a
-# background thread); wait_for_all_tracers() flushes that queue, but the
-# run may not be immediately queryable via the API afterward. A short,
-# bounded retry absorbs that lag without masking a genuine failure.
+
 TRACE_FETCH_MAX_ATTEMPTS = 5
 TRACE_FETCH_RETRY_SECONDS = 1.0
 
@@ -162,10 +144,11 @@ def _fetch_and_persist_trace(run_id: uuid.UUID) -> None:
 
 
 @router.post("/evaluate", response_model=EvaluateResponse)
-def evaluate(request: EvaluateRequest) -> dict:
+@limiter.limit("5/hour")
+def evaluate(request: Request,payload: EvaluateRequest,) -> dict:
     """Run a query through the agent, persist its trace, and score it.
 
-    request.query is already validated non-empty by EvaluateRequest.
+    payload.query is already validated non-empty by EvaluateRequest.
     Every failure in the run/persist path is logged in full server-side
     and surfaced to the caller as a generic 502/503 -- no stack traces
     or internal details (API keys, DB connection strings, etc.) are
@@ -181,11 +164,11 @@ def evaluate(request: EvaluateRequest) -> dict:
         )
 
     try:
-        answer, run_id = _run_agent(request.query)
+        answer, run_id = _run_agent(payload.query)
         wait_for_all_tracers()
         _fetch_and_persist_trace(run_id)
     except Exception:
-        logger.exception("Failed to run and persist the agent trace for query=%r", request.query)
+        logger.exception("Failed to run and persist the agent trace for query=%r", payload.query)
         raise HTTPException(
             status_code=502,
             detail="Failed to run the agent and persist its trace.",
@@ -194,7 +177,7 @@ def evaluate(request: EvaluateRequest) -> dict:
     evaluation = score_run(run_id)
 
     return {
-        "query": request.query,
+        "query": payload.query,
         "answer": answer,
         "run_id": run_id,
         "evaluation": evaluation,

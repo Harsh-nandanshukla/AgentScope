@@ -1,23 +1,4 @@
-"""Run-level result aggregator for AgentScope.
 
-Phase 5 scope only: combine the already-computed results from the three
-rule-based detectors (loop_detector, budget_detector, schema_detector)
-and the LLM judge (llm_judge) into a single run-level passed/score
-verdict.
-
-This module does not call any of those detectors itself, does not touch
-the database, and does not call an LLM. It is a pure function over the
-result dicts those modules already produce — it only consumes their
-existing contracts (see each module's docstring for its exact shape)
-and never assumes a field exists without defensively checking for it.
-
-Design intent (see CLAUDE.md's two-tier design): the rule-based
-detectors and the judge each independently decide whether *they*
-observed a problem. This module's only job is to combine those
-independent verdicts into one explainable run-level outcome using
-fixed, documented weights — no hidden heuristics, no LLM call of its
-own.
-"""
 
 from __future__ import annotations
 

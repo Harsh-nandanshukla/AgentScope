@@ -1,10 +1,4 @@
-"""Pydantic response models for the AgentScope scoring API.
 
-Phase 5 scope only: a typed mirror of detectors.aggregator.aggregate_run()'s
-documented return shape, used solely for response validation/serialization
-and OpenAPI docs. No field is renamed or reshaped relative to that
-contract -- this module adds typing on top of it, not a new shape.
-"""
 
 from __future__ import annotations
 

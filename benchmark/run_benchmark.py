@@ -1,36 +1,4 @@
-"""Benchmark runner for the AgentScope scientific-validation pilot.
 
-Executes benchmark/dataset.json's cases and records AgentScope's own
-evaluation outputs for later comparison against the dataset's
-independent human ground truth (see evaluate_metrics.py). This module
-never writes a ground-truth label -- it only ever writes to a result's
-"agentscope_result" section, and evaluate_metrics.py is responsible for
-keeping the two apart.
-
-Two case sources, both reusing existing, unmodified AgentScope code
-paths rather than reimplementing any evaluation logic:
-
-- "organic" cases call the existing FastAPI backend's POST /evaluate
-  endpoint over plain HTTP (a real LangGraph agent run, LangSmith trace,
-  ingest, and score -- exactly the production path).
-- "constructed" cases can't go through /evaluate (there is no query that
-  reliably forces a real agent run to violate a specific detector's
-  check). Instead this runner inserts a deliberately-crafted Run/Step
-  row directly via the existing, unmodified database.py/models.py ORM
-  (the same tables ingest.py already writes to), tagged with
-  agent_name="agentscope-benchmark-fixture" so they're identifiable
-  among real production runs, then calls the existing POST
-  /score/{run_id} endpoint -- the same aggregation code a real run goes
-  through.
-
-Run from the repository root:
-
-    python -m benchmark.run_benchmark --dry-run
-    python -m benchmark.run_benchmark --limit 2 --output benchmark/results/smoke_test.json
-    python -m benchmark.run_benchmark --output benchmark/results/full_pilot.json
-
-See benchmark/README.md for environment/setup requirements.
-"""
 
 from __future__ import annotations
 
