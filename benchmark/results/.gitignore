@@ -1,0 +1,7 @@
+# Generated benchmark output (run_benchmark.py / evaluate_metrics.py).
+# Regenerated on every run and tied to live, non-deterministic OpenAI
+# judge calls -- not committed by default. Self-contained to this
+# directory so no repo-root .gitignore edit is needed.
+*
+!.gitkeep
+!.gitignore

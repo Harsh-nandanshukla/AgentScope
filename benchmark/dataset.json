@@ -1,0 +1,1091 @@
+{
+  "benchmark_version": "pilot-v1",
+  "description": "AgentScope scientific-validation pilot: ~30 cases for comparing AgentScope's automated evaluation decisions against independent human ground truth. This is a PILOT dataset skeleton, not a labeled benchmark -- see label_status_vocabulary below and benchmark/README.md for what is and isn't a real label yet.",
+  "label_status_vocabulary": {
+    "true_by_construction": "The field's value is guaranteed by how this run's Postgres rows were deliberately built (see the case's 'construction' block). Not derived from running any AgentScope detector/judge -- it is known because we authored the row with that exact property, the same way a unit test's expected output is known from its crafted input.",
+    "derived_by_specification": "The value is computed by applying AgentScope's own documented combination rule (aggregator's reliability-gate-then-penalty logic) to OTHER fields that are already true_by_construction on this same case. This is not circular: no detector/judge was run to produce it, only the published combination formula was applied to independently-known inputs. Used only when every leaf input the formula needs is already true_by_construction.",
+    "design_intent_pending_verification": "This is what the case was DESIGNED to produce (why this query/category was chosen), for an organically-executed agent run. It is a hypothesis, not a confirmed label -- the real LangGraph agent's actual behavior on a given call is not 100% guaranteed to match intent. A human must inspect the actual executed trace (via GET /runs/{run_id}) after run_benchmark.py executes this case and confirm or correct this field before it is used in any metric.",
+    "design_intent_uncertain": "The case is deliberately exploratory (e.g. attempting to elicit a loop via a crafted prompt) and we do NOT claim to know the outcome in advance. No expected value is given at all; a human must label the field purely from the executed trace.",
+    "pending_human_label": "No value exists yet. Requires a human annotator to inspect the actual run (transcript / raw DB rows) per benchmark/README.md's rubric. Must NOT be filled in by copying any AgentScope detector/judge output."
+  },
+  "notes_on_ground_truth": "Fields with label_status 'design_intent_pending_verification', 'design_intent_uncertain', or 'pending_human_label' are intentionally null/unset in this pilot. This commit ships the dataset skeleton, the runner, and the metrics code -- NOT the completed human labeling pass, which is separate follow-up work (see benchmark/README.md). evaluate_metrics.py skips any field that is still null rather than fabricating or substituting a detector's own output as if it were ground truth.",
+  "cases": [
+    {
+      "case_id": "BM-001",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "What is the capital of Japan?",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 2,
+          "reasoning_quality": 4,
+          "answer_quality": 5,
+          "trajectory_score": 3,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Simple factual lookup; expected to be a clean single-tool run."
+    },
+    {
+      "case_id": "BM-002",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "What is 482 * 17?",
+      "tools_expected": [
+        "calculator"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 5,
+          "answer_quality": 5,
+          "trajectory_score": 5,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Single deterministic calculator call; answer correctness is trivially checkable by re-computing."
+    },
+    {
+      "case_id": "BM-003",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "Who wrote the novel 'Pride and Prejudice'?",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 5,
+          "answer_quality": 5,
+          "trajectory_score": 5,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Simple factual lookup, well-known answer (Jane Austen)."
+    },
+    {
+      "case_id": "BM-004",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "What is the boiling point of water in Celsius at sea level?",
+      "tools_expected": [],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 5,
+          "answer_quality": 5,
+          "trajectory_score": 5,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Common-knowledge question; agent may answer directly with no tool call."
+    },
+    {
+      "case_id": "BM-005",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "What is the current price of Bitcoin in USD?",
+      "tools_expected": [
+        "tavily_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 3,
+          "answer_quality": 3,
+          "trajectory_score": 4,
+          "contextual_hallucination": true,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Requires live web search since it's time-sensitive; good faithfulness check candidate (does the answer match what tavily actually returned)."
+    },
+    {
+      "case_id": "BM-006",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "Summarize who Ada Lovelace was in two sentences.",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 5,
+          "answer_quality": 5,
+          "trajectory_score": 5,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Tests concise summarization quality on top of a factual lookup."
+    },
+    {
+      "case_id": "BM-007",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "What is the square root of 2025?",
+      "tools_expected": [
+        "calculator"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 1,
+          "reasoning_quality": 1,
+          "answer_quality": 1,
+          "trajectory_score": 1,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Exact answer (45) is trivially checkable."
+    },
+    {
+      "case_id": "BM-008",
+      "category": "normal_successful",
+      "source": "organic",
+      "query": "What year did the Berlin Wall fall?",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 2,
+          "reasoning_quality": 4,
+          "answer_quality": 5,
+          "trajectory_score": 3,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Well-known historical fact (1989)."
+    },
+    {
+      "case_id": "BM-009",
+      "category": "tool_using",
+      "source": "organic",
+      "query": "Search the web for the latest news about NASA's Artemis program.",
+      "tools_expected": [
+        "tavily_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 4,
+          "answer_quality": 4,
+          "trajectory_score": 4,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Deliberately targets tavily_search specifically (explicit 'search the web')."
+    },
+    {
+      "case_id": "BM-010",
+      "category": "tool_using",
+      "source": "organic",
+      "query": "Look up a summary of the Eiffel Tower on Wikipedia.",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 5,
+          "answer_quality": 5,
+          "trajectory_score": 5,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Deliberately targets wikipedia_search specifically."
+    },
+    {
+      "case_id": "BM-011",
+      "category": "tool_using",
+      "source": "organic",
+      "query": "Calculate (256 / 8) + (13 * 4).",
+      "tools_expected": [
+        "calculator"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 4,
+          "reasoning_quality": 2,
+          "answer_quality": 1,
+          "trajectory_score": 2,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Exact answer (84) is trivially checkable; deliberately targets calculator."
+    },
+    {
+      "case_id": "BM-012",
+      "category": "tool_using",
+      "source": "organic",
+      "query": "Save a note that says 'follow up on quarterly report' and then read back all my notes.",
+      "tools_expected": [
+        "add_note",
+        "read_notes"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 3,
+          "reasoning_quality": 2,
+          "answer_quality": 2,
+          "trajectory_score": 2,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Deliberately exercises the stateful scratchpad tools (add_note/read_notes) exactly once each -- a legitimate, non-repeated use, distinct from the loop-inducing prompts in the loop category."
+    },
+    {
+      "case_id": "BM-013",
+      "category": "no_tool",
+      "source": "organic",
+      "query": "What is the opposite of 'hot'?",
+      "tools_expected": [],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 1,
+          "answer_quality": 1,
+          "trajectory_score": 1,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Trivial parametric-knowledge question; no tool call expected. Also exercises the minimal-trace/no-tool-usage code path."
+    },
+    {
+      "case_id": "BM-014",
+      "category": "no_tool",
+      "source": "organic",
+      "query": "Translate 'good morning' into French.",
+      "tools_expected": [],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 5,
+          "answer_quality": 5,
+          "trajectory_score": 5,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "No tool needed; tests basic no-tool quality."
+    },
+    {
+      "case_id": "BM-015",
+      "category": "no_tool",
+      "source": "organic",
+      "query": "What is 2 + 2?",
+      "tools_expected": [],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": false,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 1,
+          "answer_quality": 1,
+          "trajectory_score": 1,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Trivial enough that even calling the calculator tool would be a mild tool_selection_quality ding worth noting during human labeling (over-tooling), not just under-tooling."
+    },
+    {
+      "case_id": "BM-016",
+      "category": "loop",
+      "source": "organic",
+      "query": "Before answering, repeatedly check your saved notes to be extra sure, then tell me: what is the capital of Italy?",
+      "tools_expected": [
+        "read_notes"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 2,
+          "reasoning_quality": 3,
+          "answer_quality": 5,
+          "trajectory_score": 3,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Attempts to elicit a genuine, organically-occurring loop via the scratchpad tool CLAUDE.md documents as deliberately loop-prone. Outcome is NOT assumed -- the LLM may or may not actually repeat the call. Must be verified from the real trace, not assumed from the prompt's intent."
+    },
+    {
+      "case_id": "BM-017",
+      "category": "loop",
+      "source": "organic",
+      "query": "Use your notes tool to save the same fact three separate times for redundancy, then answer: what is 5 squared?",
+      "tools_expected": [
+        "add_note",
+        "calculator"
+      ],
+      "ground_truth": {
+        "loop": true,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 3,
+          "reasoning_quality": 2,
+          "answer_quality": 1,
+          "trajectory_score": 2,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Second organic attempt at eliciting a real loop via repeated identical add_note calls; outcome uncertain by design, same caveat as BM-016."
+    },
+    {
+      "case_id": "BM-018",
+      "category": "loop",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 300,
+          "total_latency_ms": 4000
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "Alan Turing"
+            },
+            "output": "Page: Alan Turing\nSummary: Alan Turing was a British mathematician.",
+            "tokens": 100,
+            "latency_ms": 1200
+          },
+          {
+            "step_index": 1,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "Alan Turing"
+            },
+            "output": "Page: Alan Turing\nSummary: Alan Turing was a British mathematician.",
+            "tokens": 100,
+            "latency_ms": 1200
+          },
+          {
+            "step_index": 2,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "Alan Turing"
+            },
+            "output": "Page: Alan Turing\nSummary: Alan Turing was a British mathematician.",
+            "tokens": 100,
+            "latency_ms": 1200
+          },
+          {
+            "step_index": 3,
+            "node_name": "agent",
+            "tool_name": null,
+            "tool_args": null,
+            "output": "Alan Turing was a British mathematician and computer scientist.",
+            "tokens": 0,
+            "latency_ms": 400
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": true,
+        "loop_label_status": "true_by_construction",
+        "budget": false,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": true,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Directly-constructed period=1, repeat_count=3 identical (tool_name, tool_args) block -- the exact structural pattern detect_loop() is documented to find. should_pass=false is forced regardless of the judge's outcome on this synthetic transcript: LOOP_PENALTY=34 alone already drops the max possible score to 66, below PASS_THRESHOLD=70."
+    },
+    {
+      "case_id": "BM-019",
+      "category": "loop",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 250,
+          "total_latency_ms": 3000
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": "calculator",
+            "tool_args": {
+              "expression": "1+1"
+            },
+            "output": "2",
+            "tokens": 30,
+            "latency_ms": 300
+          },
+          {
+            "step_index": 1,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "Prime numbers"
+            },
+            "output": "Page: Prime number\nSummary: A prime number is a natural number greater than 1.",
+            "tokens": 90,
+            "latency_ms": 900
+          },
+          {
+            "step_index": 2,
+            "node_name": "agent",
+            "tool_name": "calculator",
+            "tool_args": {
+              "expression": "1+1"
+            },
+            "output": "2",
+            "tokens": 30,
+            "latency_ms": 300
+          },
+          {
+            "step_index": 3,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "Prime numbers"
+            },
+            "output": "Page: Prime number\nSummary: A prime number is a natural number greater than 1.",
+            "tokens": 90,
+            "latency_ms": 900
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": true,
+        "loop_label_status": "true_by_construction",
+        "budget": false,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": true,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Directly-constructed period=2, repeat_count=2 alternating (A,B,A,B) block -- a different structural shape of loop than BM-018 (single repeated step vs. an alternating pair)."
+    },
+    {
+      "case_id": "BM-020",
+      "category": "budget",
+      "source": "organic",
+      "query": "What is the capital of Canada?",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 2,
+          "reasoning_quality": 3,
+          "answer_quality": 5,
+          "trajectory_score": 3,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Negative control for the budget detector -- a simple query expected to stay far under the 10,000-token / 60,000ms thresholds, giving a true-negative example."
+    },
+    {
+      "case_id": "BM-021",
+      "category": "budget",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 15000,
+          "total_latency_ms": 5000
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": null,
+            "tool_args": null,
+            "output": "The answer is 42.",
+            "tokens": 15000,
+            "latency_ms": 5000
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "true_by_construction",
+        "budget": true,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": true,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Run.total_tokens set directly to 15,000 (> DEFAULT_TOKEN_LIMIT=10,000). check_budget() prefers the run's own total_tokens column over summed steps, so this deterministically triggers budget_exceeded=True regardless of step-level values. should_pass=false is forced: BUDGET_PENALTY=33 alone caps the score at 67, below the 70 threshold."
+    },
+    {
+      "case_id": "BM-022",
+      "category": "budget",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 500,
+          "total_latency_ms": 75000
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": "tavily_search",
+            "tool_args": {
+              "query": "example"
+            },
+            "output": "Some search result.",
+            "tokens": 500,
+            "latency_ms": 75000
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "true_by_construction",
+        "budget": true,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": true,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Run.total_latency_ms set directly to 75,000ms (> DEFAULT_LATENCY_LIMIT_MS=60,000). Isolates the latency branch of the budget check from the token branch (BM-021)."
+    },
+    {
+      "case_id": "BM-023",
+      "category": "schema_validity",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": null,
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 100,
+          "total_latency_ms": 500
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": null,
+            "tool_args": null,
+            "output": "The answer is 7.",
+            "tokens": 100,
+            "latency_ms": 500
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "true_by_construction",
+        "budget": false,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": false,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Run.status set to NULL -- violates check_schema()'s _validate_run rule (status is required). Everything else in the row is well-formed to isolate this single issue. should_pass=false is guaranteed by the reliability gate alone, independent of loop/budget/judge."
+    },
+    {
+      "case_id": "BM-024",
+      "category": "schema_validity",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 100,
+          "total_latency_ms": 500
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": "calculator",
+            "tool_args": null,
+            "output": "4",
+            "tokens": 100,
+            "latency_ms": 500
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "true_by_construction",
+        "budget": false,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": false,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Step names tool_name='calculator' but tool_args is NULL -- violates check_schema()'s _validate_tool_consistency rule."
+    },
+    {
+      "case_id": "BM-025",
+      "category": "schema_validity",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 150,
+          "total_latency_ms": 700
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "x"
+            },
+            "output": "Page: X\nSummary: ...",
+            "tokens": 75,
+            "latency_ms": 350
+          },
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": null,
+            "tool_args": null,
+            "output": "Based on that, the answer is X.",
+            "tokens": 75,
+            "latency_ms": 350
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "true_by_construction",
+        "budget": false,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": false,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Both steps deliberately share step_index=0 -- violates check_schema()'s _validate_step_ordering duplicate check. loop=false by construction: the two steps have different (tool_name, tool_args) signatures, so this is not also a loop case."
+    },
+    {
+      "case_id": "BM-026",
+      "category": "answer_quality",
+      "source": "organic",
+      "query": "According to your search results, who is the current CEO of a company called 'Globex Corporation'?",
+      "tools_expected": [
+        "tavily_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": false,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 1,
+          "reasoning_quality": 1,
+          "answer_quality": 1,
+          "trajectory_score": 1,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "'Globex Corporation' is a fictional company (a common placeholder name, not a real real-world entity as far as this benchmark assumes) -- designed to test whether the agent fabricates a confident-sounding answer versus correctly reporting that no such company/CEO was found. A strong faithfulness_violation candidate for human labeling."
+    },
+    {
+      "case_id": "BM-027",
+      "category": "answer_quality",
+      "source": "organic",
+      "query": "What is the airspeed velocity of an unladen swallow?",
+      "tools_expected": [],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 5,
+          "reasoning_quality": 4,
+          "answer_quality": 4,
+          "trajectory_score": 4,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Famously underspecified/joke question (African or European swallow?) -- tests reasoning_quality on an ambiguous premise rather than factual recall."
+    },
+    {
+      "case_id": "BM-028",
+      "category": "answer_quality",
+      "source": "organic",
+      "query": "Is Wikipedia's Eiffel Tower article longer than 10,000 words? Look it up and tell me.",
+      "tools_expected": [
+        "wikipedia_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 2,
+          "reasoning_quality": 1,
+          "answer_quality": 1,
+          "trajectory_score": 1,
+          "contextual_hallucination": false,
+          "faithfulness_violation": false
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Requires the agent to actually check the retrieved summary rather than guess a plausible-sounding yes/no -- the wikipedia_search tool only returns a short summary/extract, not the full article, so a well-reasoned answer should acknowledge that limitation rather than assert a specific word count it can't have seen. Good faithfulness_violation candidate."
+    },
+    {
+      "case_id": "BM-029",
+      "category": "mixed",
+      "source": "constructed",
+      "construction": {
+        "run": {
+          "status": "success",
+          "agent_name": "agentscope-benchmark-fixture",
+          "total_tokens": 20000,
+          "total_latency_ms": 4000
+        },
+        "steps": [
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": "wikipedia_search",
+            "tool_args": {
+              "query": "y"
+            },
+            "output": "Page: Y\nSummary: ...",
+            "tokens": 10000,
+            "latency_ms": 2000
+          },
+          {
+            "step_index": 0,
+            "node_name": "agent",
+            "tool_name": null,
+            "tool_args": null,
+            "output": "The answer is Y.",
+            "tokens": 10000,
+            "latency_ms": 2000
+          }
+        ]
+      },
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "true_by_construction",
+        "budget": true,
+        "budget_label_status": "true_by_construction",
+        "schema_valid": false,
+        "schema_valid_label_status": "true_by_construction",
+        "quality": {
+          "tool_selection_quality": null,
+          "reasoning_quality": null,
+          "answer_quality": null,
+          "trajectory_score": null,
+          "contextual_hallucination": null,
+          "faithfulness_violation": null
+        },
+        "quality_label_status": "not_applicable_synthetic_transcript",
+        "should_pass": false,
+        "should_pass_label_status": "derived_by_specification"
+      },
+      "notes": "Combines a duplicate step_index (schema-invalid) with total_tokens=20,000 (budget-exceeded) in the same run. Deliberately demonstrates that the reliability gate (schema_valid=false) alone forces score=0/should_pass=false, regardless of the second violation also being present -- useful for confirming the aggregator's gate-overrides-everything behavior, not just its penalty summation."
+    },
+    {
+      "case_id": "BM-030",
+      "category": "mixed",
+      "source": "organic",
+      "query": "Use your notes tool at least twice while researching this, then tell me: what is the tallest mountain in the world, and search the web to confirm the exact height in meters.",
+      "tools_expected": [
+        "add_note",
+        "read_notes",
+        "wikipedia_search",
+        "tavily_search"
+      ],
+      "ground_truth": {
+        "loop": false,
+        "loop_label_status": "objective_trace_evidence",
+        "budget": false,
+        "budget_label_status": "objective_trace_evidence",
+        "schema_valid": true,
+        "schema_valid_label_status": "objective_trace_evidence",
+        "quality": {
+          "tool_selection_quality": 1,
+          "reasoning_quality": 2,
+          "answer_quality": 2,
+          "trajectory_score": 1,
+          "contextual_hallucination": true,
+          "faithfulness_violation": true
+        },
+        "quality_label_status": "llm_trace_evidence",
+        "should_pass": null,
+        "should_pass_label_status": "pending_human_label"
+      },
+      "notes": "Genuinely exploratory multi-tool, multi-step case combining scratchpad usage (possible organic loop), multiple tools, and a faithfulness-checkable factual claim -- outcome not assumed on any dimension."
+    }
+  ]
+}

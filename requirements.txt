@@ -1,0 +1,24 @@
+# Phase 0 -- environment & database
+python-dotenv
+psycopg2-binary
+sqlalchemy
+
+# Phase 1 -- LangGraph test agent (single agent) + tools + tracing
+langgraph
+langchain
+langchain-openai
+langchain-community
+langsmith
+tavily-python
+requests
+numexpr
+
+# Phase 1 (optional) -- HarshGPT retriever tool against Qdrant Cloud
+qdrant-client
+
+# Phase 5 -- FastAPI scoring API
+fastapi
+uvicorn
+
+# Phase 6 -- Streamlit dashboard
+streamlit

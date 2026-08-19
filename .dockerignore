@@ -1,0 +1,27 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+venv
+scope
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.streamlit
+
+# Only contains a .gitkeep placeholder -- no runtime data the API reads
+# from disk (LangSmith is the source of truth; Postgres is the store).
+data
+
+# Not needed inside the FastAPI image -- not containerized in this task.
+dashboard
+tests
+scripts
+
+.dockerignore
+Dockerfile
+docker-compose.yml
+*.md

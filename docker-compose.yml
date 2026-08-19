@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: agentscope-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5433:5432"
+    volumes:
+      - agentscope_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentscope-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Overrides .env's DATABASE_URL (which points at localhost:5433 for
+      # host-side use) with the in-network address: the Compose service
+      # name "postgres" and its container-internal port 5432, not the
+      # host-mapped 5433 above.
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    ports:
+      - "8001:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Deterministic table creation before uvicorn starts, using the
+    # existing SQLAlchemy Base/engine from database.py and models.py
+    # unchanged (Base.metadata.create_all is idempotent -- it only
+    # creates tables that don't already exist, never alters the schema
+    # or touches existing data). No Alembic/new migration tool involved.
+    command: >
+      sh -c "python -c 'from database import Base, engine; import models; Base.metadata.create_all(bind=engine)' &&
+      uvicorn api.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  agentscope_postgres_data:

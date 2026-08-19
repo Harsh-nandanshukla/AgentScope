@@ -125,3 +125,17 @@ class RunDetail(BaseModel):
     total_tokens: int | None
     total_latency_ms: int | None
     steps: list[StepDetail]
+
+
+class IngestResponse(BaseModel):
+    """Response body for POST /ingest.
+
+    Mirrors ingest.py:main()'s printed summary (trace count, step count)
+    as a typed HTTP response -- no new counting logic, just the same
+    numbers ingest.py already computes, wrapped for JSON.
+    """
+
+    status: str
+    runs_ingested: int
+    steps_ingested: int
+    message: str
